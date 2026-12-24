@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, HTMLResponse
+
+import json
 
 import uvicorn
 
@@ -12,6 +14,30 @@ async def root():
 @app.get("/chichi")
 async def chi():
     return FileResponse("chichi.html")
+
+@app.get("/data", response_class=HTMLResponse)
+async def data():
+    with open("data.json","r") as e:
+        data = json.load(e)
+        htmlData = ""
+        for i in data:
+            htmlData+=f"<li>{i["name"]} : {i["age"]} yrs old</li>"
+
+    return f'''
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Chi</title>
+  </head>
+  <body>
+    <ul>
+    {htmlData}
+    </ul>
+  </body>
+</html>
+'''
 
 @app.post("/submit")
 async def submit(request: Request):
